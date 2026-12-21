@@ -1,7 +1,7 @@
 import { and, eq, gte, lt } from 'drizzle-orm'
 import { subMonths } from 'date-fns'
 
-import { db, gameCategories, gameTeamMembers, gameTeams, games, persons, type Game } from './drizzle'
+import { db, gameCategories, gameTeamMembers, gameTeams, games, persons, type Game, type GameTeam } from './drizzle'
 import type { GameTeamWithMembers } from './gameteam'
 
 export async function createNewGame(gameCategoryId: number): Promise<Game> {
@@ -108,7 +108,9 @@ export async function getGameById(gameId: number): Promise<Game | null> {
    return game ?? null
 }
 
-export async function getGameWithGameTeams(gameId: number): Promise<Game | null> {
+type GameWithTeamIds = Game & { teams: Pick<GameTeam, 'id'>[] }
+
+export async function getGameWithGameTeams(gameId: number): Promise<GameWithTeamIds | null> {
    const game = await getGameById(gameId)
    if (!game) {
        return null

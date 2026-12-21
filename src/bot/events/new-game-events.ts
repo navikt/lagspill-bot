@@ -11,7 +11,7 @@ import {getIdFromMessageAction} from "../../utils/app-actions";
 import {getFromMetaData} from "../../utils/metadata";
 
 export function configureSignupEventsHandler(app: App): void {
-    app.action(newGameActionId, async ({ ack, body, client }) => {
+    app.action({ type: 'block_actions', action_id: newGameActionId }, async ({ ack, body, client }) => {
 
         botLogger.info('New game')
 
@@ -36,7 +36,7 @@ export function configureSignupEventsHandler(app: App): void {
         await ack()
     })
     // handle signup action
-    app.action(signUpForGameActionId, async ({ ack, body, client }) => {
+    app.action({ type: 'block_actions', action_id: signUpForGameActionId }, async ({ ack, body, client }) => {
         const userId = body.user.id
         const slackChannelId = body.channel?.id ?? ''
         const gameId = getIdFromMessageAction(body, signUpForGameActionId)
@@ -60,7 +60,7 @@ export function configureSignupEventsHandler(app: App): void {
         // Åpne modal for påmelding
         await client.views.open({
             trigger_id: body.trigger_id,
-            view: signupModal(slackChannelId, gameId, person?.displayName),
+            view: signupModal(slackChannelId, gameId, person.displayName),
         })
     })
 

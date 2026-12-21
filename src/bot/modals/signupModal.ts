@@ -1,13 +1,13 @@
-import {ModalView, Option} from "@slack/bolt";
+import type { InputBlock, ModalView, PlainTextOption } from '@slack/types'
 import {gameAndChannelInMetadata} from "../../utils/metadata";
 
 export const submitSignupToGameCallbackId = 'submit-signup-to-game';
 export function signupModal(
     slackChannelId: string,
     gameId: number,
-    userDisplayName: string,
+    userDisplayName: string | null,
 ): ModalView {
-    const missingDisplaynameInput = {
+    const missingDisplaynameInput: InputBlock = {
         type: 'input',
         block_id: 'userdisplayname',
         element: {
@@ -58,14 +58,14 @@ export function signupModal(
         ]
     }
 }
-const radioOptionJa: Option = {
+const radioOptionJa: PlainTextOption = {
     value: 'ja',
     text: {
         type: 'plain_text',
         text: 'Jeg er fysisk'
     }
 }
-const radioOptionNei: Option = {
+const radioOptionNei: PlainTextOption = {
     value: 'nei',
     text: {
         type: 'plain_text',

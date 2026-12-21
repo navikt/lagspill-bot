@@ -14,7 +14,7 @@ import { startGameActionId} from "../../bot/messages/message-actions";
 import {getIdFromMessageAction} from "../../utils/app-actions";
 
 export function configureStartGameEventsHandler(app: App): void {
-    app.action(startGameActionId, async ({ ack, body, client }) => {
+    app.action({ type: 'block_actions', action_id: startGameActionId }, async ({ ack, body, client }) => {
         botLogger.info('Starter et spill')
         const slackChannelId = body.channel?.id ?? ''
         const slackUserId = body.user.id
@@ -74,7 +74,7 @@ export function configureStartGameEventsHandler(app: App): void {
         await ack()
         await client.chat.postMessage({
             channel: slackChannelId,
-            blocks: postGameTeamsMessageBlocks(gameTeams, game.gameCategory?.gamelink),
+            blocks: postGameTeamsMessageBlocks(gameTeams, game.gameCategory.gamelink ?? undefined),
         })
 
     })

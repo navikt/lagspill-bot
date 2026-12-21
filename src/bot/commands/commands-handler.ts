@@ -15,7 +15,7 @@ import {
     newGameCategoryActionElement,
     startGameActionElement,
 } from '../../bot/messages/message-actions'
-import { ActionsBlockElement, Block } from '@slack/types'
+import type { ActionsBlockElement, KnownBlock } from '@slack/types'
 import { mapGamesToPersonalStatsMap, PersonGameStats, topplisteBlocks } from '../../bot/messages/toppliste'
 import { buildLeaderboardBlocks } from '../leaderboard-service'
 import { type GameCategory } from '../../db/drizzle'
@@ -64,7 +64,7 @@ export function configureCommandsHandler(app: App): void {
                                 emoji: true,
                             },
                         },
-                        ...blocks.flat(),
+                        ...blocks,
                     ],
                 })
             }
@@ -121,7 +121,7 @@ export function configureCommandsHandler(app: App): void {
         })
     })
 }
-async function getActionElementsForGameCategory(gameCategory: GameCategory): Promise<Block[]> {
+async function getActionElementsForGameCategory(gameCategory: GameCategory): Promise<KnownBlock[]> {
     const openGame = await getOpenGame(gameCategory.id)
     const activeGame = await getActiveGame(gameCategory.id)
     let actionBlockElements: ActionsBlockElement[] = []

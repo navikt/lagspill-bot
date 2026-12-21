@@ -1,4 +1,4 @@
-import { ModalView } from '@slack/bolt'
+import type { ModalView } from '@slack/types'
 
 import { type WaitingPerson } from '../../db/drizzle'
 

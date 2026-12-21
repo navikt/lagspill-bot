@@ -1,6 +1,5 @@
-import {ModalView} from "@slack/bolt";
+import type { InputBlock, ModalView } from '@slack/types'
 import {gameAndChannelInMetadata} from "../../utils/metadata";
-import {Block, KnownBlock} from "@slack/types";
 import {getTeamMembersString} from "../../utils/gameteam";
 import { type GameTeamWithMembers } from '../../db/gameteam'
 export const submitFinishGameCallbackId = 'submit-finish-game';
@@ -10,7 +9,7 @@ export function finishGameModal(
     gameId: number,
     gameTeams: GameTeamWithMembers[],
 ): ModalView {
-    const gameTeamInputs: (Block | KnownBlock)[] = gameTeams.map(team => {
+    const gameTeamInputs = gameTeams.map<InputBlock>(team => {
         const membersString = getTeamMembersString(team);
         return {
             type: 'input',

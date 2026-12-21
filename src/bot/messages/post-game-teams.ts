@@ -1,10 +1,10 @@
-import { Block, KnownBlock } from '@slack/types'
+import type { KnownBlock, MrkdwnElement, SectionBlock } from '@slack/types'
 
 import { getTeamMembersString } from '../../utils/gameteam'
 import { type GameTeamWithMembers } from '../../db/gameteam'
 
-export function postGameResultsBlocks(gameTeams: GameTeamWithMembers[]): (KnownBlock | Block)[] {
-    const fields = gameTeams.map((team: GameTeamWithMembers) => {
+export function postGameResultsBlocks(gameTeams: GameTeamWithMembers[]): KnownBlock[] {
+    const fields = gameTeams.flatMap<MrkdwnElement>((team) => {
         return [
             {
                 type: 'mrkdwn',
@@ -27,12 +27,12 @@ export function postGameResultsBlocks(gameTeams: GameTeamWithMembers[]): (KnownB
         },
         {
             type: "section",
-            fields: fields.flat()
+            fields,
         }
     ]
 }
-export function postGameTeamsMessageBlocks(gameTeams: GameTeamWithMembers[], gamelink?: string): (KnownBlock | Block)[] {
-    const teams: Block[][] = gameTeams.map((team, index) => [
+export function postGameTeamsMessageBlocks(gameTeams: GameTeamWithMembers[], gamelink?: string): KnownBlock[] {
+    const teams = gameTeams.flatMap<SectionBlock>((team, index) => [
         {
             type: 'section',
             text: {
@@ -48,13 +48,15 @@ export function postGameTeamsMessageBlocks(gameTeams: GameTeamWithMembers[], gam
             },
         },
     ])
-    const gamelinkBlock = gamelink && {
-        type: 'section',
-        text: {
-            type: 'mrkdwn',
-            text: `<${gamelink}|Link til spill>`,
-        },
-    }
+    const gamelinkBlock: SectionBlock | undefined = gamelink
+        ? {
+              type: 'section',
+              text: {
+                  type: 'mrkdwn',
+                  text: `<${gamelink}|Link til spill>`,
+              },
+          }
+        : undefined
     return [
         {
             type: 'header',
@@ -65,6 +67,6 @@ export function postGameTeamsMessageBlocks(gameTeams: GameTeamWithMembers[], gam
             },
         },
         ...(gamelinkBlock ? [gamelinkBlock] : []),
-        ...teams.flat(),
+        ...teams,
     ]
 }

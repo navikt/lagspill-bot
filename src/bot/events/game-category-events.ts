@@ -4,7 +4,7 @@ import {newGameCategoryModal, submitNewGameCategoryCallbackId} from "../../bot/m
 import {newGameCategoryActionId} from "../../bot/messages/message-actions";
 
 export function configureGameCategoryEventsHandler(app: App): void {
-    app.action(newGameCategoryActionId, async ({ack, body, client}) => {
+    app.action({ type: 'block_actions', action_id: newGameCategoryActionId }, async ({ack, body, client}) => {
 
         const slackChannelId = body.channel?.id ?? ''
         await ack()
