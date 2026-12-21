@@ -1,0 +1,5 @@
+nodeLinker: hoisted
+minimumReleaseAge: 2880
+ignoreScripts: true
+frozenLockfile: true
+saveExact: true

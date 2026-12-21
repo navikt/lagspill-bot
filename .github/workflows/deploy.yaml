@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  NODE_VERSION: '26'
+  # Nødvendig for å koble til Navikt GPR. Erstatter gammelt oppsett for NODE_AUTH_TOKEN.
+  pnpm_config__auth: '{"https://npm.pkg.github.com":{"@navikt":{"authToken":"${{ secrets.READER_TOKEN }}"}}}'
+
 jobs:
   build-and-publish-dev:
     name: 'Dev: Bygg, test og push Docker image'
@@ -12,26 +22,22 @@ jobs:
       packages: 'write'
       contents: 'read'
       id-token: 'write'
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
-      NODE_ENV: production
     outputs:
       image: ${{ steps.docker-build-push.outputs.image }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          node-version: 26
-          registry-url: https://npm.pkg.github.com
-          cache: yarn
-      - name: Enable Corepack
-        run: corepack enable
-      - name: install dependencies Yarn
-        run: yarn install --immutable
-      - run: yarn test
-      - run: yarn build
+          runtime: node@${{ env.NODE_VERSION }}
+          cache: true
+          install: false
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
       - name: Push docker image to GAR
-        uses: nais/docker-build-push@v1
+        uses: nais/docker-build-push@2cbd64fdee88210aa12d6e871b4672f036a55ee7 # v1
         id: docker-build-push
         with:
           team: aap
@@ -50,12 +56,12 @@ jobs:
     environment:
       name: dev-gcp
     steps:
-      - uses: actions/checkout@v7
-      - uses: nais/login@v0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: nais/login@40b72a35a18ddf2ad74b632461139ab838cc2a2f # v0
         id: login
         with:
           team: aap
-      - uses: nais/deploy/actions/deploy@v3
+      - uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
         env:
           CLUSTER: dev-gcp
           RESOURCE: .nais/nais.yml

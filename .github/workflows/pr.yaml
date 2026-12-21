@@ -1,5 +1,15 @@
 name: Build pull request
 on: pull_request
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  NODE_VERSION: '26'
+  # Nødvendig for å koble til Navikt GPR. Erstatter gammelt oppsett for NODE_AUTH_TOKEN.
+  pnpm_config__auth: '{"https://npm.pkg.github.com":{"@navikt":{"authToken":"${{ secrets.READER_TOKEN }}"}}}'
+
 jobs:
   build-dev:
     name: 'Bygg for dev'
@@ -8,19 +18,15 @@ jobs:
       packages: 'write'
       contents: 'read'
       id-token: 'write'
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
-      NODE_ENV: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          node-version: 26
-          registry-url: https://npm.pkg.github.com
-          cache: yarn
-      - name: Enable Corepack
-        run: corepack enable
-      - name: install dependencies Yarn
-        run: yarn install --immutable
-      - run: yarn test
-      - run: yarn build
+          runtime: node@${{ env.NODE_VERSION }}
+          cache: true
+          install: false
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build

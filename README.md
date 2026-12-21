@@ -11,21 +11,34 @@ Ta kontakt på #helsesjekk-bot på NAV-IT slacken!
 
 # Jeg vil utvikle på den!
 
-### Avhengigheter
+### Førstegangsoppsett
 
-Noen av bottens avhengigheter er hostet her på Github. Github tillatter ikke anonyme pulls av pakker fra Github Package Registry.
+Dette oppsettet forutsetter at du har følgende programvare installert:
 
-For å kunne installere avhengighetene må du opprette en Personal Access Token (PAT), som beskrevet her:
+-   Node.js
+-   `pnpm`
 
--   https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-personal-access-token-classic
+Det anbefales å bruke [mise](https://mise.jdx.dev/getting-started.html) for å håndtere `pnpm` og `node`.
+Alternativt kan du installere pnpm manuelt: https://pnpm.io/installation
 
-Denne PAT-en skal _kun_ ha tilgangen `package:read`. Sett denne PAT-en som miljøvariabel på maskinen din.
+### Sett opp GitHub token
 
-`export NODE_AUTH_TOKEN=<tokenet du nettopp genererte>`
+> **OBS:** Dette steget er nødvendig for å kunne installere avhengigheter fra Navikt Github Package Registry.
+> Hvis noe feiler med `unauthorized` eller `403`, sjekk at du har et gyldig token og oppsett.
 
-i enten `.bashrc` eller `.zshrc` (avhengig av ditt shell).
+Du finner bruksanvisning for oppsett av GitHub token her:
+[AAP Sysdoc - Frontend](https://aap-sysdoc.ansatt.nav.no/teknisk/frontend)
 
-Du skal nå kunne kjøre `yarn` for å installere avhengighetene uten 401-feil.
+Du skal nå kunne kjøre `pnpm install` for å installere avhengighetene.
+
+### Oppdatere avhengigheter
+
+Vanlig installasjon bruker `pnpm-lock.yaml` uten å endre den. Når du har endret avhengigheter i `package.json`,
+oppdaterer du låsefilen med:
+
+```bash
+pnpm install --no-frozen-lockfile
+```
 
 ### Utvikle selve botten:
 
@@ -40,15 +53,15 @@ Du skal nå kunne kjøre `yarn` for å installere avhengighetene uten 401-feil.
     ```
 4. Start opp en lokal postgres-database:
     ```bash
-    yarn dev:db
+    pnpm dev:db
     ```
 5. Kjør Drizzle-migreringene mot databasen:
     ```bash
-    yarn drizzle:migrate
+    pnpm drizzle:migrate
     ```
 6. Endelig kan vi starte development-serveren:
     ```bash
-    yarn dev
+    pnpm dev
     ```
 7. Gjør en curl request mot `/api/internal/is_ready` for å starte slack-integrasjonen.
     ```bash
