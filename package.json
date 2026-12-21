@@ -47,9 +47,6 @@
         "typescript": "^5.9.3",
         "vitest": "^4.1.12"
     },
-    "resolutions": {
-        "postcss": "8.5.12"
-    },
     "prettier": "@navikt/eslint-config-teamsykmelding/prettier",
     "eslintConfig": {
         "extends": [
