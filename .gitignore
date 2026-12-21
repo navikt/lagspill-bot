@@ -1,15 +1,8 @@
 node_modules
+/.pnpm-store
+.pnpm-debug.log*
 dist
 tsconfig.tsbuildinfo
-
-# yarn 3 with module linker
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
 
 # idea
 .idea
