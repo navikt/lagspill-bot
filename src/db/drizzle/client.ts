@@ -1,18 +1,18 @@
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
-import { Pool } from 'pg'
+import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 
-import { databaseUrl } from '../connection'
+import { databaseUrl } from '../connection';
 
-import * as schema from './schema'
+import * as schema from './schema';
 
-let instance: NodePgDatabase<typeof schema> | null = null
+let instance: NodePgDatabase<typeof schema> | null = null;
 
 export function db(): NodePgDatabase<typeof schema> {
-    if (instance == null) {
-        instance = drizzle(new Pool({ connectionString: databaseUrl() }), { schema })
-    }
+  if (instance == null) {
+    instance = drizzle(new Pool({ connectionString: databaseUrl() }), { schema });
+  }
 
-    return instance
+  return instance;
 }
 
-export * from './schema'
+export * from './schema';

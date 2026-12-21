@@ -1,156 +1,152 @@
-import { App } from '../app'
+import type { ActionsBlockElement, KnownBlock } from '@slack/types';
 import {
-    getActiveGame,
-    getAllFinishedGamesForGameCategoryLastTwoMonths,
-    getGameCategories,
-    getOpenGame,
-    getOrCreateChannel,
-    getPerson,
-} from '../../db'
-import { botLogger } from '../bot-logger'
+  deleteGameActionElement,
+  finishGameActionElement,
+  newGameActionElement,
+  newGameCategoryActionElement,
+  startGameActionElement,
+} from '../../bot/messages/message-actions';
+import { mapGamesToPersonalStatsMap, type PersonGameStats, topplisteBlocks } from '../../bot/messages/toppliste';
 import {
-    deleteGameActionElement,
-    finishGameActionElement,
-    newGameActionElement,
-    newGameCategoryActionElement,
-    startGameActionElement,
-} from '../../bot/messages/message-actions'
-import type { ActionsBlockElement, KnownBlock } from '@slack/types'
-import { mapGamesToPersonalStatsMap, PersonGameStats, topplisteBlocks } from '../../bot/messages/toppliste'
-import { buildLeaderboardBlocks } from '../leaderboard-service'
-import { type GameCategory } from '../../db/drizzle'
+  getActiveGame,
+  getAllFinishedGamesForGameCategoryLastTwoMonths,
+  getGameCategories,
+  getOpenGame,
+  getOrCreateChannel,
+  getPerson,
+} from '../../db';
+import type { GameCategory } from '../../db/drizzle';
+import type { App } from '../app';
+import { botLogger } from '../bot-logger';
+import { buildLeaderboardBlocks } from '../leaderboard-service';
 
 export function configureCommandsHandler(app: App): void {
-    // /helsesjekk create-game
-    app.command(/(.*)/, async ({ command, ack, respond, client }) => {
-        const channel = await getOrCreateChannel(command.channel_id, command.channel_name)
-        const gameCategories = (await getGameCategories(channel.id)) || []
-        if (command.text === 'min-statistikk') {
-            //todo
-            await ack()
-            const person = await getPerson(command.user_id)
-            if (!person) {
-                await respond({
-                    response_type: 'ephemeral',
-                    text: 'fant ikke person',
-                })
-            }
-            // const gameCategories = await getGameWithGameCategoriesForPerson(person.id);
-            // const personalGameCategoryStatsBlocks = await getPersonalGameCategoryStatsBlocks(command.user_id)
-            await respond({
-                response_type: 'ephemeral',
-                text: 'Din statistikk',
-                // blocks: personalGameCategoryStatsBlocks
-            })
-            return
-        } else if (command.text === 'toppliste') {
-            for (const gameCategory of gameCategories) {
-                const gamesWithTeams = await getAllFinishedGamesForGameCategoryLastTwoMonths(gameCategory.id)
-                const stats = mapGamesToPersonalStatsMap(gamesWithTeams)
-                const sortedTopFive: PersonGameStats[] = Array.from(stats.values())
-                    .sort((a, b) => b.averageScore - a.averageScore)
-                    .slice(0, 4)
-                const blocks = topplisteBlocks(sortedTopFive);
-                await ack()
-                await respond({
-                    response_type: 'ephemeral',
-                    text: 'Toppliste',
-                    blocks: [
-                        {
-                            type: 'header',
-                            text: {
-                                type: 'plain_text',
-                                text: `Topp 5 siste to måneder`,
-                                emoji: true,
-                            },
-                        },
-                        ...blocks,
-                    ],
-                })
-            }
-            return;
-        } else if (command.text === 'leaderboard') {
-            await ack()
-            if (!gameCategories.length) {
-                await respond({
-                    response_type: 'ephemeral',
-                    text: 'Ingen spillkategorier i denne kanalen enda.',
-                })
-                return
-            }
-            const year = new Date().getFullYear()
-            for (const gameCategory of gameCategories) {
-                const now = new Date()
-                await client.chat.postMessage({
-                    channel: command.channel_id,
-                    text: `Ledertavle – ${gameCategory.name} ${year}`,
-                    blocks: await buildLeaderboardBlocks(gameCategory, now),
-                })
-            }
-            return
-        }
-
-        await ack()
-        if (!gameCategories?.length) {
-            botLogger.info('no gamecategories')
-            await ack()
-            await respond({
-                text: 'Det finnes ingen spillkategorier i denne kanalen. Lag en ny',
-                blocks: [
-                    {
-                        type: 'actions',
-                        elements: [newGameCategoryActionElement()],
-                    },
-                ],
-            })
-            return
-        }
-        const gameCategoryPromises = gameCategories.map((cat) => getActionElementsForGameCategory(cat))
-        const allBlocks = await Promise.all(gameCategoryPromises).then((e) => e.flat())
-        await ack()
-
+  // /helsesjekk create-game
+  app.command(/(.*)/, async ({ command, ack, respond, client }) => {
+    const channel = await getOrCreateChannel(command.channel_id, command.channel_name);
+    const gameCategories = (await getGameCategories(channel.id)) || [];
+    if (command.text === 'min-statistikk') {
+      //todo
+      await ack();
+      const person = await getPerson(command.user_id);
+      if (!person) {
         await respond({
-            text: 'Lagspill',
-            blocks: [
-                {
-                    type: 'actions',
-                    elements: [newGameCategoryActionElement()],
-                },
-                ...allBlocks,
-            ],
-        })
-    })
+          response_type: 'ephemeral',
+          text: 'fant ikke person',
+        });
+      }
+      // const gameCategories = await getGameWithGameCategoriesForPerson(person.id);
+      // const personalGameCategoryStatsBlocks = await getPersonalGameCategoryStatsBlocks(command.user_id)
+      await respond({
+        response_type: 'ephemeral',
+        text: 'Din statistikk',
+        // blocks: personalGameCategoryStatsBlocks
+      });
+      return;
+    } else if (command.text === 'toppliste') {
+      for (const gameCategory of gameCategories) {
+        const gamesWithTeams = await getAllFinishedGamesForGameCategoryLastTwoMonths(gameCategory.id);
+        const stats = mapGamesToPersonalStatsMap(gamesWithTeams);
+        const sortedTopFive: PersonGameStats[] = Array.from(stats.values())
+          .sort((a, b) => b.averageScore - a.averageScore)
+          .slice(0, 4);
+        const blocks = topplisteBlocks(sortedTopFive);
+        await ack();
+        await respond({
+          response_type: 'ephemeral',
+          text: 'Toppliste',
+          blocks: [
+            {
+              type: 'header',
+              text: {
+                type: 'plain_text',
+                text: `Topp 5 siste to måneder`,
+                emoji: true,
+              },
+            },
+            ...blocks,
+          ],
+        });
+      }
+      return;
+    } else if (command.text === 'leaderboard') {
+      await ack();
+      if (!gameCategories.length) {
+        await respond({
+          response_type: 'ephemeral',
+          text: 'Ingen spillkategorier i denne kanalen enda.',
+        });
+        return;
+      }
+      const year = new Date().getFullYear();
+      for (const gameCategory of gameCategories) {
+        const now = new Date();
+        await client.chat.postMessage({
+          channel: command.channel_id,
+          text: `Ledertavle – ${gameCategory.name} ${year}`,
+          blocks: await buildLeaderboardBlocks(gameCategory, now),
+        });
+      }
+      return;
+    }
+
+    await ack();
+    if (!gameCategories?.length) {
+      botLogger.info('no gamecategories');
+      await ack();
+      await respond({
+        text: 'Det finnes ingen spillkategorier i denne kanalen. Lag en ny',
+        blocks: [
+          {
+            type: 'actions',
+            elements: [newGameCategoryActionElement()],
+          },
+        ],
+      });
+      return;
+    }
+    const gameCategoryPromises = gameCategories.map((cat) => getActionElementsForGameCategory(cat));
+    const allBlocks = await Promise.all(gameCategoryPromises).then((e) => e.flat());
+    await ack();
+
+    await respond({
+      text: 'Lagspill',
+      blocks: [
+        {
+          type: 'actions',
+          elements: [newGameCategoryActionElement()],
+        },
+        ...allBlocks,
+      ],
+    });
+  });
 }
 async function getActionElementsForGameCategory(gameCategory: GameCategory): Promise<KnownBlock[]> {
-    const openGame = await getOpenGame(gameCategory.id)
-    const activeGame = await getActiveGame(gameCategory.id)
-    let actionBlockElements: ActionsBlockElement[] = []
-    if (!openGame && !activeGame) {
-        actionBlockElements = [...actionBlockElements, newGameActionElement(gameCategory)]
-    } else if (openGame) {
-        actionBlockElements = [
-            ...actionBlockElements,
-            startGameActionElement(openGame),
-            deleteGameActionElement(openGame),
-        ]
-    } else if (activeGame) {
-        actionBlockElements = [
-            ...actionBlockElements,
-            finishGameActionElement(activeGame),
-            deleteGameActionElement(activeGame),
-        ]
-    }
-    return [
-        {
-            type: 'header',
-            text: {
-                type: 'plain_text',
-                text: `${gameCategory.name}`,
-            },
-        },
-        {
-            type: 'actions',
-            elements: actionBlockElements,
-        },
-    ]
+  const openGame = await getOpenGame(gameCategory.id);
+  const activeGame = await getActiveGame(gameCategory.id);
+  let actionBlockElements: ActionsBlockElement[] = [];
+  if (!openGame && !activeGame) {
+    actionBlockElements = [...actionBlockElements, newGameActionElement(gameCategory)];
+  } else if (openGame) {
+    actionBlockElements = [...actionBlockElements, startGameActionElement(openGame), deleteGameActionElement(openGame)];
+  } else if (activeGame) {
+    actionBlockElements = [
+      ...actionBlockElements,
+      finishGameActionElement(activeGame),
+      deleteGameActionElement(activeGame),
+    ];
+  }
+  return [
+    {
+      type: 'header',
+      text: {
+        type: 'plain_text',
+        text: `${gameCategory.name}`,
+      },
+    },
+    {
+      type: 'actions',
+      elements: actionBlockElements,
+    },
+  ];
 }

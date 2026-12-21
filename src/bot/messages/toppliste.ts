@@ -1,96 +1,96 @@
-import type { KnownBlock } from '@slack/types'
-import { GameWithTeamsAndMembers } from '../../db'
-import { plasseringEmoji } from '../../utils/blocks'
+import type { KnownBlock } from '@slack/types';
+import type { GameWithTeamsAndMembers } from '../../db';
+import { plasseringEmoji } from '../../utils/blocks';
 
 export function topplisteBlocks(liste: PersonGameStats[]): KnownBlock[] {
-    return liste.flatMap<KnownBlock>((entry, i) => [
+  return liste.flatMap<KnownBlock>((entry, i) => [
+    {
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `${plasseringEmoji(i)} *${entry.displayName}*`,
+      },
+    },
+    {
+      type: 'section',
+      fields: [
         {
-            type: 'section',
-            text: {
-                type: 'mrkdwn',
-                text: `${plasseringEmoji(i)} *${entry.displayName}*`,
-            },
+          type: 'mrkdwn',
+          text: `Snittscore per spill`,
         },
         {
-            type: 'section',
-            fields: [
-                {
-                    type: 'mrkdwn',
-                    text: `Snittscore per spill`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `${entry.averageScore}`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `Totalt antall poeng`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `${entry.aggregateScore}`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `Antall spill spilt`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `${entry.gamesPlayed}`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `Antall seiere`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `${entry.numberOfWins}`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `Høyeste enkeltscore`,
-                },
-                {
-                    type: 'mrkdwn',
-                    text: `${entry.highestScore}`,
-                },
-            ],
+          type: 'mrkdwn',
+          text: `${entry.averageScore}`,
         },
         {
-            type: 'divider',
+          type: 'mrkdwn',
+          text: `Totalt antall poeng`,
         },
-    ])
+        {
+          type: 'mrkdwn',
+          text: `${entry.aggregateScore}`,
+        },
+        {
+          type: 'mrkdwn',
+          text: `Antall spill spilt`,
+        },
+        {
+          type: 'mrkdwn',
+          text: `${entry.gamesPlayed}`,
+        },
+        {
+          type: 'mrkdwn',
+          text: `Antall seiere`,
+        },
+        {
+          type: 'mrkdwn',
+          text: `${entry.numberOfWins}`,
+        },
+        {
+          type: 'mrkdwn',
+          text: `Høyeste enkeltscore`,
+        },
+        {
+          type: 'mrkdwn',
+          text: `${entry.highestScore}`,
+        },
+      ],
+    },
+    {
+      type: 'divider',
+    },
+  ]);
 }
 export type PersonGameStats = {
-    displayName: string
-    averageScore: number
-    aggregateScore: number
-    highestScore: number
-    gamesPlayed: number
-    numberOfWins: number
-}
+  displayName: string;
+  averageScore: number;
+  aggregateScore: number;
+  highestScore: number;
+  gamesPlayed: number;
+  numberOfWins: number;
+};
 export function mapGamesToPersonalStatsMap(games: GameWithTeamsAndMembers[]): Map<number, PersonGameStats> {
-    const statsMap = new Map()
-    for (const game of games) {
-        for (const team of game.teams) {
-            for (const person of team.members) {
-                if (!person.anonymous) {
-                    const existingStats = statsMap.get(person.id) || {}
+  const statsMap = new Map();
+  for (const game of games) {
+    for (const team of game.teams) {
+      for (const person of team.members) {
+        if (!person.anonymous) {
+          const existingStats = statsMap.get(person.id) || {};
 
-                    const newNofGames = (existingStats.gamesPlayed || 0) + 1
-                    const newAgg = (existingStats.aggregateScore || 0) + (team.score || 0)
-                    const stats: PersonGameStats = {
-                        displayName: existingStats.displayName || person.displayName,
-                        aggregateScore: newAgg,
-                        highestScore: Math.max(existingStats.highestScore || 0, team.score || 0),
-                        gamesPlayed: newNofGames,
-                        numberOfWins: (existingStats.numberOfWins || 0) + (team.placement === 1 ? 1 : 0),
-                        averageScore: newAgg / newNofGames,
-                    }
-                    statsMap.set(person.id, stats)
-                }
-            }
+          const newNofGames = (existingStats.gamesPlayed || 0) + 1;
+          const newAgg = (existingStats.aggregateScore || 0) + (team.score || 0);
+          const stats: PersonGameStats = {
+            displayName: existingStats.displayName || person.displayName,
+            aggregateScore: newAgg,
+            highestScore: Math.max(existingStats.highestScore || 0, team.score || 0),
+            gamesPlayed: newNofGames,
+            numberOfWins: (existingStats.numberOfWins || 0) + (team.placement === 1 ? 1 : 0),
+            averageScore: newAgg / newNofGames,
+          };
+          statsMap.set(person.id, stats);
         }
+      }
     }
-    return statsMap
+  }
+  return statsMap;
 }
