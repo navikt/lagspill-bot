@@ -1001,7 +1001,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/pg@npm:^8.11.11":
+"@types/pg@npm:^8.23.1":
   version: 8.23.1
   resolution: "@types/pg@npm:8.23.1"
   dependencies:
@@ -4145,7 +4145,7 @@ __metadata:
     "@slack/bolt": "npm:^5.2.1"
     "@slack/logger": "npm:^5.0.0"
     "@slack/types": "npm:^3.6.0"
-    "@types/pg": "npm:^8.11.11"
+    "@types/pg": "npm:^8.23.1"
     "@typescript-eslint/eslint-plugin": "npm:^8.44.0"
     "@typescript-eslint/parser": "npm:^8.44.0"
     date-fns: "npm:^4.4.0"

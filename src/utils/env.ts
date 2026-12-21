@@ -1,4 +1,4 @@
-import { z, ZodError } from 'zod'
+import { z } from 'zod'
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 export const serverEnvSchema = z.object({
@@ -7,7 +7,7 @@ export const serverEnvSchema = z.object({
     SLACK_APP_TOKEN: z.string(),
 })
 
-const getRawServerConfig = (): Partial<unknown> =>
+const getRawServerConfig = () =>
     ({
         // Provided by nais-*.yml secrets
         SLACK_SIGNING_SECRET: process.env.SLACK_SIGNING_SECRET,
@@ -19,23 +19,19 @@ const getRawServerConfig = (): Partial<unknown> =>
  * Server envs are verified using Zod.
  */
 export function getServerEnv(): ServerEnv {
-    try {
-        return serverEnvSchema.parse(getRawServerConfig())
-    } catch (e) {
-        if (e instanceof ZodError) {
-            throw new Error(
-                `The following envs are missing: ${
-                    e.errors
-                        .filter((it) => it.message === 'Required')
-                        .map((it) => it.path.join('.'))
-                        .join(', ') || 'None are missing, but zod is not happy. Look at cause'
-                }`,
-                { cause: e },
-            )
-        } else {
-            throw e
-        }
+    const rawConfig = getRawServerConfig()
+    const result = serverEnvSchema.safeParse(rawConfig)
+    if (result.success) {
+        return result.data
     }
+
+    const missing = Object.entries(rawConfig)
+        .filter(([, value]) => value === undefined)
+        .map(([key]) => key)
+    throw new Error(
+        missing.length ? `The following envs are missing: ${missing.join(', ')}` : 'Invalid server configuration',
+        { cause: result.error },
+    )
 }
 
 export const isLocal = process.env.NODE_ENV !== 'production'

@@ -15,7 +15,7 @@ import {getFromMetaData} from "../../utils/metadata";
 
 export function configureFinishGameEventsHandler(app: App): void {
     //Button click action
-    app.action(finishGameActionId, async ({client, body, ack}) => {
+    app.action({ type: 'block_actions', action_id: finishGameActionId }, async ({client, body, ack}) => {
         const slackChannelId = body.channel?.id ?? ''
         const slackUserId = body.user.id
         const gameId = getIdFromMessageAction(body, finishGameActionId);
@@ -23,7 +23,10 @@ export function configureFinishGameEventsHandler(app: App): void {
             throw new Error('gameid not found in action finishgameaction')
         }
         const game = await getActiveGameById(gameId)
-        if(!game){
+        const gameWithGameTeams = game && (await getGameWithGameTeams(game.id))
+        const teamsWithMembers =
+            gameWithGameTeams && (await Promise.all(gameWithGameTeams.teams.map((team) => getGameTeamWithTeamMembers(team.id))))
+        if (!teamsWithMembers || !teamsWithMembers.every((team) => team !== null)) {
             await ack()
             await client.chat.postEphemeral({
                 channel: slackChannelId,
@@ -32,11 +35,6 @@ export function configureFinishGameEventsHandler(app: App): void {
             })
             return
         }
-        const gameWithGameTeams = await getGameWithGameTeams(game.id);
-        const getTeamMembersPromiseList = gameWithGameTeams.teams.map(team => getGameTeamWithTeamMembers(team.id));
-        const teamsWithMembers = await Promise.all(getTeamMembersPromiseList);
-
-
         await ack()
         await client.views.open({
             trigger_id: body.trigger_id,
@@ -52,13 +50,22 @@ export function configureFinishGameEventsHandler(app: App): void {
             await ack()
             return
         }
-        const teamScores = view.state.values;
-        const gameTeamIds = Object.keys(teamScores);
-        const sortedScoresWithIds: {id: number, score: number}[] = gameTeamIds.map(idStr => {
-            const id = Number.parseInt(idStr);
-            const score = Number.parseInt(teamScores[idStr].score.value);
-            return {id, score};
-        }).sort((a, b) => b.score - a.score)
+        const errors: Record<string, string> = {}
+        const sortedScoresWithIds: { id: number; score: number }[] = []
+        for (const [blockId, inputs] of Object.entries(view.state.values)) {
+            const value = inputs.score?.value?.trim()
+            const score = value ? Number(value) : NaN
+            if (!Number.isSafeInteger(score) || score < 0) {
+                errors[blockId] = 'Skriv inn et heltall på 0 eller mer.'
+            } else {
+                sortedScoresWithIds.push({ id: Number.parseInt(blockId), score })
+            }
+        }
+        if (Object.keys(errors).length > 0) {
+            await ack({ response_action: 'errors', errors })
+            return
+        }
+        sortedScoresWithIds.sort((a, b) => b.score - a.score)
         const gameTeamPromises = sortedScoresWithIds.map((idAndScore, index) => {
             botLogger.info(`update score for gameTeam ${idAndScore.id}, score: ${idAndScore.score}`)
             return updateScoreAndPlacement(idAndScore.id, idAndScore.score, index + 1);

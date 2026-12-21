@@ -1,9 +1,9 @@
-import { Block, KnownBlock } from '@slack/types'
+import type { KnownBlock } from '@slack/types'
 import { GameWithTeamsAndMembers } from '../../db'
 import { plasseringEmoji } from '../../utils/blocks'
 
-export function topplisteBlocks(liste: PersonGameStats[] ): (KnownBlock | Block)[] {
-    return liste.map((entry, i) => [
+export function topplisteBlocks(liste: PersonGameStats[]): KnownBlock[] {
+    return liste.flatMap<KnownBlock>((entry, i) => [
         {
             type: 'section',
             text: {

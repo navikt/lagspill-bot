@@ -1,4 +1,4 @@
-import {ModalView} from "@slack/bolt";
+import type { ModalView } from '@slack/types'
 export const submitNewGameCategoryCallbackId = 'submit-new-game-category';
 export function newGameCategoryModal(
     slackChannelId: string,
