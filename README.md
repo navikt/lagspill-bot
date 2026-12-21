@@ -1,4 +1,5 @@
 # Lagspill Bot 🤖
+
 Basert på navikt/helsesjekk-bot
 
 # Hva er det?
@@ -40,32 +41,52 @@ oppdaterer du låsefilen med:
 pnpm install --no-frozen-lockfile
 ```
 
+### Linting og formatering
+
+Prosjektet bruker [Biome](https://biomejs.dev) til linting og formatering. Skru gjerne på Biome-utvidelsen i din IDE.
+
+```bash
+pnpm lint        # sjekker uten å endre filer, som i CI
+pnpm lint:write  # retter det som kan rettes automatisk
+```
+
+For at pre-commit hooks skal kjøre, må du sette opp lefthook med følgende kommando (trengs bare én gang):
+
+```bash
+pnpm exec lefthook install
+```
+
 ### Utvikle selve botten:
 
 1. Først så trenger du ditt helt eget slack workspace du har admin tilgang til.
 2. Deretter kan du opprette en ny bot i Slack, bruk slack-manifest.yml i dette repoet til å kickstarte alle permissions du trenger.
 3. Opprett en `.env`-fil på rot i repoet, og legg til følgende:
-    ```env
-    NAIS_DATABASE_LAGSPILL_BOT_LAGSPILL_BOT_URL="postgresql://postgres:postgres@localhost:5432/postgres"
-    SLACK_SIGNING_SECRET=<secret>
-    SLACK_BOT_TOKEN=<secret>
-    SLACK_APP_TOKEN=<secret>
-    ```
+
+   ```env
+   NAIS_DATABASE_LAGSPILL_BOT_LAGSPILL_BOT_URL="postgresql://postgres:postgres@localhost:5432/postgres"
+   SLACK_SIGNING_SECRET=<secret>
+   SLACK_BOT_TOKEN=<secret>
+   SLACK_APP_TOKEN=<secret>
+   ```
 4. Start opp en lokal postgres-database:
-    ```bash
-    pnpm dev:db
-    ```
+
+   ```bash
+   pnpm dev:db
+   ```
 5. Kjør Drizzle-migreringene mot databasen:
-    ```bash
-    pnpm drizzle:migrate
-    ```
+
+   ```bash
+   pnpm drizzle:migrate
+   ```
 6. Endelig kan vi starte development-serveren:
-    ```bash
-    pnpm dev
-    ```
+
+   ```bash
+   pnpm dev
+   ```
 7. Gjør en curl request mot `/api/internal/is_ready` for å starte slack-integrasjonen.
-    ```bash
-    curl -X GET http://localhost:3000/api/internal/is_ready
-    ```
+
+   ```bash
+   curl -X GET http://localhost:3000/api/internal/is_ready
+   ```
 
 Utviklingsflyten vil være å interaktere med slack botten gjennom ditt private slack workspace. F.eks. ved å legge botten til som en integrasjon på en testkanal, kjøre /lagspill i den kanalen.

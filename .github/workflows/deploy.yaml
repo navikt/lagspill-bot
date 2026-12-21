@@ -10,18 +10,18 @@ permissions:
   packages: read
 
 env:
-  NODE_VERSION: '26'
+  NODE_VERSION: "26"
   # Nødvendig for å koble til Navikt GPR. Erstatter gammelt oppsett for NODE_AUTH_TOKEN.
   pnpm_config__auth: '{"https://npm.pkg.github.com":{"@navikt":{"authToken":"${{ secrets.READER_TOKEN }}"}}}'
 
 jobs:
   build-and-publish-dev:
-    name: 'Dev: Bygg, test og push Docker image'
+    name: "Dev: Bygg, test og push Docker image"
     runs-on: ubuntu-latest
     permissions:
-      packages: 'write'
-      contents: 'read'
-      id-token: 'write'
+      packages: "write"
+      contents: "read"
+      id-token: "write"
     outputs:
       image: ${{ steps.docker-build-push.outputs.image }}
     steps:
@@ -34,7 +34,9 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm lint
       - run: pnpm build
       - name: Push docker image to GAR
         uses: nais/docker-build-push@2cbd64fdee88210aa12d6e871b4672f036a55ee7 # v1
@@ -50,9 +52,9 @@ jobs:
     needs: [build-and-publish-dev]
     runs-on: ubuntu-latest
     permissions:
-      packages: 'write'
-      contents: 'read'
-      id-token: 'write'
+      packages: "write"
+      contents: "read"
+      id-token: "write"
     environment:
       name: dev-gcp
     steps:

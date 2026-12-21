@@ -1,7 +1,7 @@
 display_information:
   name: Lagspill
   description: Denne appen håndterer påmelding, laginndeling og registrering av score. Bruk den til ditt foretrukne lagspill og vis topplister til teamet.
-  background_color: '#014421'
+  background_color: "#014421"
 features:
   bot_user:
     display_name: Lagspill
